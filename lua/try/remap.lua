@@ -1,10 +1,23 @@
 vim.g.mapleader = " "
 
--- open the file explorer (netrw)
-vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
+-- <leader>pv (file tree) is set in lua/plugins/nvim-tree.lua
 
--- clear search highlight with Esc
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+-- Esc: clear search highlight, hide the message popup, close popups
+-- (git change preview, K docs, error popups); a popup you are inside stays open (q closes it)
+vim.keymap.set("n", "<Esc>", function()
+	vim.cmd.nohlsearch()
+	local current = vim.api.nvim_get_current_win()
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
+		local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+		if win ~= current and vim.api.nvim_win_get_config(win).relative ~= "" then
+			if ft == "msg" then
+				pcall(vim.api.nvim_win_set_config, win, { hide = true }) -- message popup (ui2)
+			elseif ft ~= "cmd" and ft ~= "pager" and ft ~= "dialog" then
+				pcall(vim.api.nvim_win_close, win, false)
+			end
+		end
+	end
+end, { desc = "Clear highlight, close popups" })
 
 -- move selected lines up/down in visual mode (and re-indent them)
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
@@ -22,6 +35,9 @@ vim.keymap.set("n", "N", "Nzzzv")
 -- paste over a selection without losing what you copied
 vim.keymap.set("x", "<leader>p", [["_dP]])
 
+-- paste lines one indent level deeper (e.g. into a function body)
+vim.keymap.set("n", "<leader>P", "p`[V`]>")
+
 -- copy to the system clipboard
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
@@ -37,6 +53,9 @@ vim.keymap.set("n", "Q", "<nop>")
 
 -- format the file with the language server
 vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
+
+-- save the file (only writes if something changed)
+vim.keymap.set("n", "<leader>w", "<cmd>update<CR>")
 
 -- jump through the quickfix list / location list
 vim.keymap.set("n", "<C-k>", "<cmd>cnext<CR>zz")

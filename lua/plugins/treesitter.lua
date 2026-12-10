@@ -5,7 +5,7 @@ return{
 	build = ":TSUpdate",
 	config = function()
 		-- Prime's ensure_installed ("help" is now called "vimdoc")
-		require("nvim-treesitter").install({ "vimdoc", "c", "cpp", "python", "lua" })
+		require("nvim-treesitter").install({ "vimdoc", "c", "cpp", "python", "lua", "markdown", "markdown_inline" })
 
 		vim.api.nvim_create_autocmd("FileType", {
 			callback = function(args)
