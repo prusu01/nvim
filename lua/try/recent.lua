@@ -1,5 +1,5 @@
--- Recent files: <leader>1..9 to jump, <C-e> for the full list.
--- The bar at the top is drawn by bufferline (lua/plugins/bufferline.lua) using M.rank().
+-- Recent files: <leader>1..9 to jump, <C-e> for the full list, <leader>q to close the current file.
+-- The bar at the top is drawn by lua/try/tabline.lua.
 --
 -- Two numbering modes (change M.opts.order below):
 --   "opened": the bar shows your 5 most recently used files, kept in the order you
@@ -37,16 +37,15 @@ local function cwd_prefix()
 	return vim.uv.cwd() .. "/"
 end
 
--- files used this session (most recent first), then files from past sessions (:oldfiles).
--- The current file is left out.
-function M.list(max)
+-- files open in this session (most recent first); the current file is left out.
+-- with_old: also add files from past sessions in this project (:oldfiles), for the <C-e> list only.
+function M.list(max, with_old)
 	max = max or 50
 	local current = vim.api.nvim_buf_get_name(0)
 	local seen, out = { [current] = true }, {}
 
 	local function add(path)
-		if #out < max and path ~= "" and not seen[path]
-			and vim.startswith(path, cwd_prefix()) and vim.uv.fs_stat(path) then
+		if #out < max and path ~= "" and not seen[path] then
 			seen[path] = true
 			table.insert(out, path)
 		end
@@ -55,7 +54,12 @@ function M.list(max)
 	for _, path in ipairs(M.mru) do
 		if vim.fn.buflisted(vim.fn.bufnr(path)) == 1 then add(path) end
 	end
-	for _, path in ipairs(vim.v.oldfiles) do add(vim.fs.normalize(path)) end
+	if with_old then
+		for _, path in ipairs(vim.v.oldfiles) do
+			path = vim.fs.normalize(path)
+			if vim.startswith(path, cwd_prefix()) and vim.uv.fs_stat(path) then add(path) end
+		end
+	end
 	return out
 end
 
@@ -88,12 +92,21 @@ function M.open(n)
 	end
 end
 
--- for the bar (lua/plugins/bufferline.lua): 0 = current file, N = <leader>N, nil = not shown
-function M.rank(path)
-	if path == vim.api.nvim_buf_get_name(0) then return 0 end
-	for i, p in ipairs(M.slots()) do
-		if i > M.opts.count then break end
-		if p == path then return i end
+-- close the current file (its tab) and show the previous one; the window stays open
+function M.close()
+	local buf = vim.api.nvim_get_current_buf()
+	if vim.bo[buf].modified then
+		vim.notify("Unsaved changes: save with <leader>w first (or :bd! to discard)", vim.log.levels.WARN)
+		return
+	end
+	local prev = M.list(1)[1]
+	if prev then
+		vim.cmd.edit(vim.fn.fnameescape(prev))
+	else
+		vim.cmd.enew()
+	end
+	if vim.api.nvim_buf_is_valid(buf) and buf ~= vim.api.nvim_get_current_buf() then
+		vim.cmd.bdelete(buf)
 	end
 end
 
@@ -110,7 +123,7 @@ function M.pick()
 	pickers.new({}, {
 		prompt_title = "Recent files (<leader>N opens #N)",
 		finder = finders.new_table({
-			results = M.list(),
+			results = M.list(100, true), -- open files first, then files from past sessions
 			entry_maker = function(path)
 				local rel = path:sub(#prefix + 1)
 				local label = number[path] and number[path] <= 9 and tostring(number[path]) or " "
@@ -135,6 +148,7 @@ function M.setup()
 		vim.keymap.set("n", "<leader>" .. i, function() M.open(i) end, { desc = "Recent file " .. i })
 	end
 	vim.keymap.set("n", "<C-e>", M.pick, { desc = "Recent files" })
+	vim.keymap.set("n", "<leader>q", M.close, { desc = "Close current file (tab)" })
 end
 
 return M

@@ -39,6 +39,12 @@ return {
 			init_options = { settings = { lint = { enable = false } } },
 		})
 
+		-- clangd: let it ask cross-compilers (e.g. Zephyr SDK's arm-zephyr-eabi-gcc) for their
+		-- system headers, otherwise stdio.h etc. are "not found" in embedded projects
+		vim.lsp.config("clangd", {
+			cmd = { "clangd", "--query-driver=**/zephyr-sdk-*/gnu/*/bin/*-gcc,**/zephyr-sdk-*/gnu/*/bin/*-g++" },
+		})
+
 		-- leave hover docs to pyright (ruff's are bare)
 		vim.api.nvim_create_autocmd("LspAttach", {
 			callback = function(ev)

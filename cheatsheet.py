@@ -27,6 +27,7 @@ CONTENT = [
             ("<Space> 1 ... 9", "Open Nth most recent file (1 = previous)"),
             ("Ctrl-e", "Recent files list, same numbers (fuzzy)"),
             ("Ctrl-^", "Previous file (built-in)"),
+            ("<Space> q", "Close current file (tab); :q closes the window"),
             ("<Space> b", "Snipe: open buffers, press a letter to jump"),
             ("snipe: D / V / H", "Close buffer / open in vsplit / split"),
         ], "Top bar: current file, then recent files 1-5. Bottom bar: mode, git, "

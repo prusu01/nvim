@@ -1,0 +1,12 @@
+[safe]
+	directory = /home/paisie/UNI/A4S1/APP/fepMount/app-labs
+	directory = /home/paisie/UNI/A4S1/APP/fepMount/proiect/fluid_sim_app
+[alias]
+	st = status
+	lol = log --graph --date=format:'%Y-%m-%d %H:%M' --pretty=format:'%C(yellow)%h%C(reset) %C(bold blue)%an%C(reset) %C(green)%ad%C(reset) %C(white)%s%C(reset)%C(red)%d%C(reset)'
+	lola = log --graph --date=format:'%Y-%m-%d %H:%M' --pretty=format:'%C(yellow)%h%C(reset) %C(bold blue)%an%C(reset) %C(green)%ad%C(reset) %C(white)%s%C(reset)%C(red)%d%C(reset)' --all
+[user]
+	name = Paisie Rusu
+	email = paisierusu@gmail.com
+[pull]
+	ff = only

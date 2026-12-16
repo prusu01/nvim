@@ -57,16 +57,10 @@ return {
 		require('telescope').load_extension('fzf')
 	end,
 	keys = {
-		{ '<leader>pf', function()
-			require('telescope.builtin').find_files({ hidden = true, no_ignore = true, file_ignore_patterns = { "^.git/" } })
-		end, desc = 'Find files' },
+		-- file search (<leader>pf, <C-p>) and text search (<leader>ps, <leader>pS) are in fzf-lua.lua
 		{ '<leader>pr', find_files_regex, desc = 'Find files (regex)' },
-		{ '<C-p>',      function() require('telescope.builtin').git_files() end,  desc = 'Git files' },
 		-- symbols (functions, classes, variables) from the language server, like VS Code
 		{ '<leader>po', function() require('telescope.builtin').lsp_document_symbols({ attach_mappings = scroll_to_top_on_select }) end, desc = 'Symbols in file (Ctrl-Shift-O)' },
 		{ '<C-t>',      project_symbols, desc = 'Symbols in project (Ctrl-T)' },
-		{ '<leader>ps', function()
-			require('telescope.builtin').grep_string({ search = vim.fn.input('Grep (regex) > '), use_regex = true })
-		end, desc = 'Grep (regex)' },
 	},
 }
